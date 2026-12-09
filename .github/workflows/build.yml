@@ -84,7 +84,11 @@ jobs:
         run: |
           sed -i "s/android:label=\"Radio\"/android:label=\"${APP_NAME//\//\\/}\"/" android/app/src/main/AndroidManifest.xml
           sed -i -E 's/minSdk = flutter\.minSdkVersion/minSdk = maxOf(24, flutter.minSdkVersion)/' android/app/build.gradle.kts
-          grep -n "minSdk" android/app/build.gradle.kts
+          # Android Lint's optional release "vital" pass crashes on webview_flutter's
+          # generated Kotlin (a bug in lint itself), so skip it for release builds.
+          grep -q "checkReleaseBuilds" android/app/build.gradle.kts || \
+            sed -i '0,/^android {/s//android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n/' android/app/build.gradle.kts
+          grep -n "minSdk\|checkReleaseBuilds" android/app/build.gradle.kts
 
       - name: Configure release signing
         if: env.KEYSTORE_B64 != ''
