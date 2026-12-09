@@ -70,7 +70,7 @@ class DirectusApi {
   // ---- news_articles -------------------------------------------------------
   static const _articleListFields = 'id,title,subtitle,desk_category,author_name,featured_image,published_at';
 
-  Future<PagedResult<Article>> getArticles({String category = 'All', int page = 1, int limit = 20}) async {
+  Future<PagedResult<Article>> getArticles({String category = 'All', int offset = 0, int limit = 20}) async {
     final filters = <Map<String, dynamic>>[
       {'status': {'_eq': 'published'}},
       if (category != 'All') {'desk_category': {'_eq': category}},
@@ -80,7 +80,7 @@ class DirectusApi {
       'fields': _articleListFields,
       'sort': '-published_at',
       'limit': limit,
-      'page': page,
+      'offset': offset,
       'meta': 'filter_count',
     });
     final items = _list(data).map(Article.fromJson).toList();
@@ -151,22 +151,22 @@ class DirectusApi {
   }
 
   // ---- catchup_videos / podcasts / events ----------------------------------
-  Future<PagedResult<CatchupVideo>> getCatchupVideos({int page = 1, int limit = 20}) async {
+  Future<PagedResult<CatchupVideo>> getCatchupVideos({int offset = 0, int limit = 20}) async {
     final (data, meta) = await _getWithMeta('/items/catchup_videos', {
       'sort': '-published_at',
       'limit': limit,
-      'page': page,
+      'offset': offset,
       'meta': 'filter_count',
     });
     final items = _list(data).map(CatchupVideo.fromJson).where((v) => v.url.isNotEmpty).toList();
     return PagedResult(items, (meta?['filter_count'] as num?)?.toInt() ?? items.length);
   }
 
-  Future<PagedResult<Podcast>> getPodcasts({int page = 1, int limit = 20}) async {
+  Future<PagedResult<Podcast>> getPodcasts({int offset = 0, int limit = 20}) async {
     final (data, meta) = await _getWithMeta('/items/podcasts_catchup', {
       'sort': '-published_at',
       'limit': limit,
-      'page': page,
+      'offset': offset,
       'meta': 'filter_count',
     });
     final items = _list(data).map(Podcast.fromJson).where((p) => p.audioUrl.isNotEmpty).toList();
@@ -185,6 +185,16 @@ class DirectusApi {
       'limit': 50,
     });
     return _list(data).map(EventPromo.fromJson).toList();
+  }
+
+  // ---- presenters ----------------------------------------------------------
+  Future<List<Presenter>> getPresenters() async {
+    final data = await _get('/items/presenters', {
+      'filter': {'is_active': {'_eq': true}},
+      'sort': 'sort_order,name',
+      'limit': 30,
+    });
+    return _list(data).map(Presenter.fromJson).where((p) => p.name.isNotEmpty).toList();
   }
 
   // ---- listener_requests (public create) -----------------------------------

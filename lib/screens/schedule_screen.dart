@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../core/theme.dart';
 import '../core/util.dart';
 import '../models/media.dart';
 import '../providers/audio_providers.dart';
@@ -61,7 +62,7 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> with SingleTick
                   leading: const Icon(Icons.queue_music_rounded),
                   title: Text(live!.next!.title),
                   subtitle: Text(live.next!.artist),
-                  trailing: Text(formatTime(live.next!.starts), style: const TextStyle(color: Colors.white54)),
+                  trailing: Text(formatTime(live.next!.starts), style: const TextStyle(color: AppColors.textMuted)),
                 ),
               ),
             if (live?.nextShows.isNotEmpty ?? false)
@@ -84,10 +85,10 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> with SingleTick
                 final t = played[i];
                 return ListTile(
                   dense: true,
-                  leading: const Icon(Icons.history_rounded, color: Colors.white38),
+                  leading: const Icon(Icons.history_rounded, color: AppColors.textMuted),
                   title: Text(t.title, maxLines: 1, overflow: TextOverflow.ellipsis),
                   subtitle: Text(t.artist, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  trailing: Text(formatTime(t.starts), style: const TextStyle(color: Colors.white38, fontSize: 12)),
+                  trailing: Text(formatTime(t.starts), style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
                 );
               },
             ),
@@ -140,14 +141,14 @@ class _OnAirCard extends StatelessWidget {
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const CategoryBadge('On air', color: Colors.red),
+              const CategoryBadge('On air', color: AppColors.live, textColor: Colors.white),
               const SizedBox(height: 8),
               Text(show?.name ?? 'Non-stop music', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
               if (show?.starts != null)
-                Text('${formatTime(show!.starts)} – ${formatTime(show.ends)}', style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                Text('${formatTime(show!.starts)} – ${formatTime(show.ends)}', style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
               if (track != null) ...[
                 const SizedBox(height: 6),
-                Text('♪ ${track.display}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70)),
+                Text('♪ ${track.display}', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: AppColors.textSecondary)),
               ],
             ]),
           ),
@@ -175,7 +176,7 @@ class _ShowTile extends StatelessWidget {
         [if (label != null) label!, '${formatTime(show.starts)} – ${formatTime(show.ends)}'].join(' · '),
         style: const TextStyle(fontSize: 12),
       ),
-      trailing: onAir ? const CategoryBadge('Live', color: Colors.red) : null,
+      trailing: onAir ? const CategoryBadge('Live', color: AppColors.live, textColor: Colors.white) : null,
     );
   }
 }

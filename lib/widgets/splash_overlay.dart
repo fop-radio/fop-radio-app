@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
+import '../core/theme.dart';
 import '../models/cms.dart';
 import 'common.dart';
 
@@ -72,9 +73,9 @@ class _SplashOverlayState extends State<_SplashOverlay> {
   }
 
   Color _badgeColor(BuildContext context) => switch (widget.n.type) {
-        SplashType.breakingNews => Colors.red,
-        SplashType.upcomingShow => Theme.of(context).colorScheme.secondary,
-        SplashType.specialEvent => Colors.amber.shade700,
+        SplashType.breakingNews => AppColors.live,
+        SplashType.upcomingShow => AppColors.orange,
+        SplashType.specialEvent => AppColors.orangeSoft,
       };
 
   @override
@@ -89,7 +90,7 @@ class _SplashOverlayState extends State<_SplashOverlay> {
           filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
           child: Stack(fit: StackFit.expand, children: [
             if (widget.backdropUrl != null) Opacity(opacity: 0.35, child: NetImage(widget.backdropUrl)),
-            const ColoredBox(color: Color(0xB3000000)),
+            const ColoredBox(color: Color(0xCC000E5B)),
           ]),
         ),
         SafeArea(
@@ -108,7 +109,7 @@ class _SplashOverlayState extends State<_SplashOverlay> {
                         height: 36,
                         child: Stack(alignment: Alignment.center, children: [
                           CircularProgressIndicator(value: _remaining / total, strokeWidth: 3, color: Colors.white, backgroundColor: Colors.white24),
-                          Text('$_remaining', style: const TextStyle(fontWeight: FontWeight.w800)),
+                          Text('$_remaining', style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.white)),
                         ]),
                       ),
                     ),
@@ -116,18 +117,18 @@ class _SplashOverlayState extends State<_SplashOverlay> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(20),
                     child: Container(
-                      color: const Color(0xFF17171C),
+                      color: AppColors.surface,
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         if (n.bannerImage != null) AspectRatio(aspectRatio: 16 / 9, child: CmsImage(n.bannerImage, width: 1000)),
                         Padding(
                           padding: const EdgeInsets.all(20),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            CategoryBadge(n.badge, color: _badgeColor(context)),
+                            CategoryBadge(n.badge, color: _badgeColor(context), textColor: n.type == SplashType.breakingNews ? Colors.white : AppColors.navy),
                             const SizedBox(height: 12),
-                            Text(n.title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, height: 1.15)),
+                            Text(n.title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, height: 1.15, color: AppColors.navy)),
                             if (n.message != null) ...[
                               const SizedBox(height: 10),
-                              Text(n.message!, style: const TextStyle(fontSize: 15, color: Colors.white70, height: 1.4)),
+                              Text(n.message!, style: const TextStyle(fontSize: 15, color: AppColors.textSecondary, height: 1.4)),
                             ],
                             const SizedBox(height: 20),
                             Row(children: [

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../providers/audio_providers.dart';
 import '../services/audio_handler.dart';
+import '../core/theme.dart';
 import 'common.dart';
 
 /// Persistent mini-player shown on every screen except Home (which has the
@@ -25,7 +26,8 @@ class MiniPlayer extends ConsumerWidget {
     final isLive = source == PlaybackSource.live;
 
     return Material(
-      color: const Color(0xFF17171C),
+      color: AppColors.surface,
+      shape: const Border(top: BorderSide(color: AppColors.border)),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         if (!isLive) const _ProgressBar(),
         InkWell(
@@ -46,30 +48,30 @@ class MiniPlayer extends ConsumerWidget {
                     if (isLive) ...[
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                        decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(3)),
-                        child: const Text('LIVE', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900)),
+                        decoration: BoxDecoration(color: AppColors.live, borderRadius: BorderRadius.circular(3)),
+                        child: const Text('LIVE', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: Colors.white)),
                       ),
                       const SizedBox(width: 6),
                     ],
                     Expanded(
                       child: Text(item?.title ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                          style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.navy)),
                     ),
                   ]),
                   Text(item?.artist ?? item?.album ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 12, color: Colors.white60)),
+                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                 ]),
               ),
               if (!isLive)
-                IconButton(tooltip: 'Back 15 seconds', icon: const Icon(Icons.replay_10_rounded), onPressed: () => controller.skip(false)),
+                IconButton(tooltip: 'Back 15 seconds', icon: const Icon(Icons.replay_10_rounded, color: AppColors.navy), onPressed: () => controller.skip(false)),
               busy
                   ? const Padding(padding: EdgeInsets.all(12), child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2)))
                   : IconButton(
                       tooltip: playing ? 'Pause' : 'Play',
-                      icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 30),
+                      icon: Icon(playing ? Icons.pause_rounded : Icons.play_arrow_rounded, size: 30, color: AppColors.navy),
                       onPressed: controller.togglePlayPause,
                     ),
-              IconButton(tooltip: 'Stop', icon: const Icon(Icons.stop_rounded), onPressed: controller.stop),
+              IconButton(tooltip: 'Stop', icon: const Icon(Icons.stop_rounded, color: AppColors.navy), onPressed: controller.stop),
               const SizedBox(width: 4),
             ]),
           ),

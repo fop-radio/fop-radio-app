@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 
+import '../core/theme.dart';
 import '../core/util.dart';
 import '../providers/cms_providers.dart';
 import '../widgets/common.dart';
@@ -37,7 +38,7 @@ class ArticleScreen extends ConsumerWidget {
                           gradient: LinearGradient(
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
-                            colors: [Color(0x66000000), Color(0x00000000), Color(0xCC0B0B0E)],
+                            colors: [Color(0x66000000), Color(0x00000000), Color(0x66000000)],
                           ),
                         ),
                       ),
@@ -56,12 +57,12 @@ class ArticleScreen extends ConsumerWidget {
                     Text(a.title, style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, height: 1.2)),
                     if (a.subtitle != null) ...[
                       const SizedBox(height: 8),
-                      Text(a.subtitle!, style: const TextStyle(fontSize: 17, color: Colors.white70, height: 1.35)),
+                      Text(a.subtitle!, style: const TextStyle(fontSize: 17, color: AppColors.textSecondary, height: 1.35)),
                     ],
                     const SizedBox(height: 12),
                     Text(
                       [if (a.author != null) 'By ${a.author}', formatDateTime(a.publishedAt)].where((s) => s.isNotEmpty).join('  ·  '),
-                      style: const TextStyle(fontSize: 12, color: Colors.white54),
+                      style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
                     ),
                     const Divider(height: 32),
                     HtmlWidget(

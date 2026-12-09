@@ -16,6 +16,9 @@ String? _file(dynamic v) => v is Map ? _s(v['id']) : _s(v);
 class AppConfig {
   final String stationName;
   final String? stationLogo;
+  final String? frequencyLabel;
+  final String? frequencyColorHex;
+  final String? frequencyFont;
   final String? primaryColorHex;
   final String? accentColorHex;
   final String? audioStreamUrl;
@@ -37,6 +40,9 @@ class AppConfig {
   const AppConfig({
     required this.stationName,
     this.stationLogo,
+    this.frequencyLabel,
+    this.frequencyColorHex,
+    this.frequencyFont,
     this.primaryColorHex,
     this.accentColorHex,
     this.audioStreamUrl,
@@ -59,6 +65,9 @@ class AppConfig {
   factory AppConfig.fromJson(Map<String, dynamic> j) => AppConfig(
         stationName: _s(j['station_name']) ?? Env.appName,
         stationLogo: _file(j['station_logo']),
+        frequencyLabel: _s(j['frequency_label']),
+        frequencyColorHex: _s(j['frequency_color_hex']),
+        frequencyFont: _s(j['frequency_font']),
         primaryColorHex: _s(j['primary_color_hex']),
         accentColorHex: _s(j['accent_color_hex']),
         audioStreamUrl: _s(j['rsas_audio_stream_url']),
@@ -146,7 +155,9 @@ class TickerItem {
   factory TickerItem.fromJson(Map<String, dynamic> j) => TickerItem(_i(j['id']) ?? 0, _s(j['headline_text']) ?? '');
 }
 
-const newsCategories = ['All', 'Local', 'National', 'Music', 'Sport', 'Entertainment', 'Breaking'];
+/// Desk filter on the News page. "Breaking" stories appear under "All" and in
+/// the home page's top stories, so it isn't offered as its own tab.
+const newsCategories = ['All', 'Local', 'National', 'Music', 'Sport', 'Entertainment'];
 
 class Article {
   final int id;
@@ -353,4 +364,22 @@ class ListenerRequest {
         'request_type': type,
         'message': message,
       };
+}
+
+class Presenter {
+  final int id;
+  final String name;
+  final String? showName;
+  final String? photo;
+  final String? bio;
+  final String? profileUrl;
+  const Presenter({required this.id, required this.name, this.showName, this.photo, this.bio, this.profileUrl});
+  factory Presenter.fromJson(Map<String, dynamic> j) => Presenter(
+        id: _i(j['id']) ?? 0,
+        name: _s(j['name']) ?? '',
+        showName: _s(j['show_name']),
+        photo: _file(j['photo']),
+        bio: _s(j['bio']),
+        profileUrl: _s(j['profile_url']),
+      );
 }

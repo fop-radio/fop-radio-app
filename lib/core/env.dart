@@ -14,6 +14,10 @@ class Env {
   /// username is the bare extension unless the CMS overrides it.
   static const sipWsSuffix = String.fromEnvironment('SIP_WS_SUFFIX', defaultValue: '-WS');
 
+  /// Same-origin-safe proxy on the CMS host (Caddy) used by the PWA to read
+  /// LibreTime and artwork, which don't send CORS headers themselves.
+  static const webProxyBase = '$cmsBaseUrl/proxy';
+
   static const appName = String.fromEnvironment('APP_NAME', defaultValue: 'Radio');
 
   static const configPollInterval = Duration(seconds: 30);

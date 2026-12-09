@@ -31,3 +31,6 @@ android/key.properties
 *.jks
 *.keystore
 .env
+
+# Generated in CI from the CMS logo
+assets/icon/

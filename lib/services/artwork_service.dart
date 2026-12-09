@@ -1,6 +1,10 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+
+import '../core/env.dart';
+import '../core/util.dart';
 
 /// Album art lookup for the hero player. LibreTime's public API carries no
 /// artwork, so this queries the iTunes Search API (free, no key) and caches
@@ -20,7 +24,7 @@ class ArtworkService {
     try {
       // iTunes answers with text/javascript, so decode the JSON manually.
       final res = await _dio.get<String>(
-        'https://itunes.apple.com/search',
+        kIsWeb ? '${Env.webProxyBase}/itunes/search' : 'https://itunes.apple.com/search',
         queryParameters: {'term': '$artist $title'.trim(), 'entity': 'song', 'limit': 1},
         options: Options(responseType: ResponseType.plain),
       );
@@ -28,7 +32,7 @@ class ArtworkService {
       final results = body['results'] as List? ?? const [];
       final url = results.isEmpty ? null : (results.first['artworkUrl100'] as String?)?.replaceAll('100x100', '600x600');
       if (_cache.length > 200) _cache.clear();
-      return _cache[key] = url;
+      return _cache[key] = webSafeUrl(url);
     } catch (_) {
       return _cache[key] = null;
     }

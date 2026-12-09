@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
 
+import '../core/util.dart';
 import '../models/media.dart';
 
 /// LibreTime legacy public API:
@@ -10,12 +12,19 @@ import '../models/media.dart';
 /// For the PWA, add the app's origin to LibreTime's `allowed_cors_origins`.
 class LibretimeService {
   LibretimeService(this.baseUrl, [Dio? dio])
-      : _dio = dio ?? Dio(BaseOptions(connectTimeout: const Duration(seconds: 8), receiveTimeout: const Duration(seconds: 10)));
+      : _dio = dio ?? Dio(BaseOptions(connectTimeout: const Duration(seconds: 8), receiveTimeout: const Duration(seconds: 10))) {
+    // On the PWA, LibreTime is read through the CMS proxy (it sends no CORS
+    // headers), and show images are rewritten to the same proxy.
+    ShowInfo.imageRewriter = (u) => webSafeUrl(u, libretimeBase: baseUrl);
+  }
 
   final String baseUrl;
   final Dio _dio;
 
-  String get _base => baseUrl.replaceAll(RegExp(r'/+$'), '');
+  String get _base {
+    final b = baseUrl.replaceAll(RegExp(r'/+$'), '');
+    return kIsWeb ? (webSafeUrl(b, libretimeBase: b) ?? b) : b;
+  }
 
   Future<LiveInfo> liveInfo() async {
     final res = await _dio.get<Map<String, dynamic>>('$_base/live-info-v2');

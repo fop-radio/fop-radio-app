@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/theme.dart';
 import '../models/cms.dart';
 import '../providers/cms_providers.dart';
 import 'common.dart';
@@ -74,7 +75,7 @@ class _AdvertCarouselState extends ConsumerState<AdvertCarousel> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                           decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(4)),
-                          child: const Text('AD', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800)),
+                          child: const Text('AD', style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: Colors.white)),
                         ),
                       ),
                     ]),
@@ -95,7 +96,7 @@ class _AdvertCarouselState extends ConsumerState<AdvertCarousel> {
                   width: i == _index ? 16 : 6,
                   height: 6,
                   decoration: BoxDecoration(
-                    color: i == _index ? Theme.of(context).colorScheme.primary : Colors.white24,
+                    color: i == _index ? AppColors.orange : AppColors.border,
                     borderRadius: BorderRadius.circular(3),
                   ),
                 ),

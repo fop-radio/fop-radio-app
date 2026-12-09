@@ -9,6 +9,9 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Android 13+: lets the media notification show, which keeps playback
+         alive when the screen locks (requested on first Play). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- SIP studio caller (flutter_webrtc) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 
+import '../core/theme.dart';
 import '../core/util.dart';
 import '../models/media.dart';
 import '../providers/audio_providers.dart';
@@ -71,10 +72,10 @@ class _VideoPlayerScreenState extends ConsumerState<VideoPlayerScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(item.title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
             const SizedBox(height: 4),
-            Text(formatDate(item.publishedAt), style: const TextStyle(color: Colors.white54)),
+            Text(formatDate(item.publishedAt), style: const TextStyle(color: AppColors.textMuted)),
             if (item.description != null && item.description!.isNotEmpty) ...[
               const SizedBox(height: 12),
-              Text(item.description!, style: const TextStyle(color: Colors.white70, height: 1.45)),
+              Text(item.description!, style: const TextStyle(color: AppColors.textSecondary, height: 1.45)),
             ],
           ]),
         ),

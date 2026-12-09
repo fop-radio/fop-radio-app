@@ -34,7 +34,6 @@ class InAppBrowser {
       useSafeArea: true,
       useRootNavigator: true,
       enableDrag: false, // let the page scroll instead of dragging the sheet
-      backgroundColor: const Color(0xFF121216),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (_) => FractionallySizedBox(heightFactor: 0.94, child: _BrowserSheet(uri: uri, title: title)),
     );
@@ -88,7 +87,7 @@ class _BrowserSheetState extends State<_BrowserSheet> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(_title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
-                Text(widget.uri.host, style: const TextStyle(fontSize: 11, color: Colors.white54)),
+                Text(widget.uri.host, style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.onSurfaceVariant)),
               ]),
             ),
             IconButton(

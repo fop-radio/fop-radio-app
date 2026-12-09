@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 
+import '../core/theme.dart';
 import '../core/util.dart';
 import '../models/cms.dart';
 import '../providers/cms_providers.dart';
@@ -61,9 +62,9 @@ class _EventCard extends StatelessWidget {
                 if (e.location != null) ...[
                   const SizedBox(height: 6),
                   Row(children: [
-                    const Icon(Icons.place_rounded, size: 14, color: Colors.white54),
+                    const Icon(Icons.place_rounded, size: 14, color: AppColors.textMuted),
                     const SizedBox(width: 4),
-                    Expanded(child: Text(e.location!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: Colors.white60))),
+                    Expanded(child: Text(e.location!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 12, color: AppColors.textSecondary))),
                   ]),
                 ],
                 const SizedBox(height: 10),
@@ -86,7 +87,7 @@ class _EventCard extends StatelessWidget {
       isScrollControlled: true,
       useSafeArea: true,
       useRootNavigator: true,
-      backgroundColor: const Color(0xFF121216),
+      backgroundColor: AppColors.surface,
       builder: (ctx) => DraggableScrollableSheet(
         expand: false,
         initialChildSize: 0.85,
@@ -98,7 +99,7 @@ class _EventCard extends StatelessWidget {
               Text(e.title, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)),
               const SizedBox(height: 8),
               Text([formatDateTime(e.eventDate), if (e.location != null) e.location!].where((s) => s.isNotEmpty).join('  ·  '),
-                  style: const TextStyle(color: Colors.white60)),
+                  style: const TextStyle(color: AppColors.textSecondary)),
               const SizedBox(height: 16),
               if (e.description != null)
                 HtmlWidget(e.description!, textStyle: const TextStyle(height: 1.5), onTapUrl: (url) {

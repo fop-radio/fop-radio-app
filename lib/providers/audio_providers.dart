@@ -96,6 +96,7 @@ final nowPlayingProvider = Provider<NowPlaying>((ref) {
   if (track != null && track.title.isNotEmpty) {
     art = ref.watch(artworkProvider((track.artist, track.title))).value;
   }
+  final isLogo = art == null;
   art ??= show?.imageUrl ?? assetUrl(cfg?.stationLogo, width: 600, fit: 'contain');
 
   return NowPlaying(
@@ -103,6 +104,7 @@ final nowPlayingProvider = Provider<NowPlaying>((ref) {
     artist: track?.artist ?? (show != null ? 'On air now' : 'Live radio'),
     showName: show?.name,
     artUrl: art,
+    artIsLogo: isLogo,
   );
 });
 

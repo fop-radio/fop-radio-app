@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -14,6 +15,24 @@ String? assetUrl(String? fileId, {int? width, int? height, String fit = 'cover'}
     'format=webp',
   ];
   return '${Env.cmsBaseUrl}/assets/$fileId?${params.join('&')}';
+}
+
+/// On the PWA, rewrites LibreTime and iTunes artwork URLs to go through the
+/// CMS proxy (Caddy adds the CORS headers the browser needs). Unchanged on
+/// Android and iOS.
+String? webSafeUrl(String? url, {String? libretimeBase}) {
+  if (!kIsWeb || url == null || url.isEmpty) return url;
+  final uri = Uri.tryParse(url);
+  if (uri == null || !uri.hasScheme) return url;
+  // iTunes artwork CDN (is1..is5-ssl.mzstatic.com)
+  if (RegExp(r'^is\d-ssl\.mzstatic\.com$').hasMatch(uri.host)) {
+    return '${Env.webProxyBase}/artwork${uri.path}${uri.hasQuery ? '?${uri.query}' : ''}';
+  }
+  final lt = libretimeBase == null ? null : Uri.tryParse(libretimeBase);
+  if (lt != null && uri.host == lt.host) {
+    return '${Env.webProxyBase}/libretime${uri.path}${uri.hasQuery ? '?${uri.query}' : ''}';
+  }
+  return url;
 }
 
 Color? parseHexColor(String? hex) {

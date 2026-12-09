@@ -22,8 +22,7 @@ class RadioApp extends ConsumerWidget {
       title: cfg?.stationName ?? Env.appName,
       debugShowCheckedModeBanner: false,
       theme: buildTheme(cfg),
-      darkTheme: buildTheme(cfg),
-      themeMode: ThemeMode.dark,
+      themeMode: ThemeMode.light,
       routerConfig: router,
     );
   }

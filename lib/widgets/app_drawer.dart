@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/router.dart';
+import '../core/theme.dart';
 import '../core/util.dart';
 import '../models/cms.dart';
 import '../providers/cms_providers.dart';
@@ -33,7 +34,7 @@ class AppDrawer extends ConsumerWidget {
     final list = (pages == null || pages.isEmpty) ? _fallback : pages;
 
     return Drawer(
-      backgroundColor: const Color(0xFF101014),
+      backgroundColor: AppColors.surface,
       child: SafeArea(
         child: ListView(
           padding: EdgeInsets.zero,
@@ -41,16 +42,18 @@ class AppDrawer extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.all(20),
               child: Row(children: [
-                SizedBox(width: 48, height: 48, child: ClipRRect(borderRadius: BorderRadius.circular(10), child: NetImage(cfg?.logoUrl, fit: BoxFit.contain))),
+                const StationLogo(size: 56),
                 const SizedBox(width: 12),
-                Expanded(child: Text(cfg?.stationName ?? '', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+                Expanded(child: Text(cfg?.stationName ?? '', style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: AppColors.navy))),
               ]),
             ),
-            const Divider(height: 1),
+            Container(height: 3, color: AppColors.orange),
             for (final p in list)
               ListTile(
-                leading: Icon(iconFor(p.iconName)),
-                title: Text(p.menuTitle),
+                leading: Icon(iconFor(p.iconName), color: AppColors.navy),
+                title: Text(p.menuTitle, style: const TextStyle(fontWeight: FontWeight.w600, color: AppColors.textPrimary)),
+                selectedTileColor: AppColors.orangeTint,
+                selectedColor: AppColors.navy,
                 trailing: p.customWebviewUrl != null ? const Icon(Icons.open_in_new_rounded, size: 18) : null,
                 selected: p.route != null && p.route == location,
                 onTap: () {

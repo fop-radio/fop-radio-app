@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/router.dart';
+import '../core/theme.dart';
 import '../core/util.dart';
 import '../models/cms.dart';
 import '../providers/cms_providers.dart';
@@ -76,15 +77,32 @@ class _AppShellState extends ConsumerState<AppShell> {
     final messenger = ScaffoldMessenger.of(context);
     messenger.hideCurrentSnackBar();
     messenger.showSnackBar(SnackBar(
-      behavior: SnackBarBehavior.floating,
-      duration: const Duration(seconds: 12),
+      duration: const Duration(seconds: 15),
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-      content: const Row(children: [
-        Icon(Icons.live_tv_rounded, color: Colors.white),
-        SizedBox(width: 12),
-        Expanded(child: Text("We're live on Radio TV. Switch from audio to video?")),
+      padding: const EdgeInsets.fromLTRB(16, 10, 8, 6),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Row(children: [
+          Icon(Icons.live_tv_rounded, color: AppColors.orangeSoft),
+          SizedBox(width: 12),
+          Expanded(child: Text("We're live on Radio TV. Switch from audio to TV?", style: TextStyle(color: Colors.white))),
+        ]),
+        Row(mainAxisAlignment: MainAxisAlignment.end, children: [
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: Colors.white70),
+            onPressed: messenger.hideCurrentSnackBar,
+            child: const Text('Not now'),
+          ),
+          const SizedBox(width: 4),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.orange, foregroundColor: AppColors.navy),
+            onPressed: () {
+              messenger.hideCurrentSnackBar();
+              ref.read(tvProvider.notifier).open();
+            },
+            child: const Text('Watch'),
+          ),
+        ]),
       ]),
-      action: SnackBarAction(label: 'WATCH', onPressed: () => ref.read(tvProvider.notifier).open()),
     ));
   }
 

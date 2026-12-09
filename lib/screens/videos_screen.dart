@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../core/theme.dart';
 import '../core/util.dart';
 import '../models/cms.dart';
 import '../models/media.dart';
@@ -117,7 +118,7 @@ class VideoCard extends StatelessWidget {
             aspectRatio: 16 / 9,
             child: Stack(fit: StackFit.expand, children: [
               NetImage(item.thumbnailUrl, icon: Icons.smart_display_rounded),
-              const Center(child: Icon(Icons.play_circle_fill_rounded, size: 56, color: Colors.white70)),
+              const Center(child: Icon(Icons.play_circle_fill_rounded, size: 56, color: Colors.white)),
               if (label != null) Positioned(left: 10, top: 10, child: CategoryBadge(label!)),
             ]),
           ),
@@ -126,7 +127,7 @@ class VideoCard extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(item.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w700)),
               const SizedBox(height: 4),
-              Text(timeAgo(item.publishedAt), style: const TextStyle(fontSize: 12, color: Colors.white54)),
+              Text(timeAgo(item.publishedAt), style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
             ]),
           ),
         ]),

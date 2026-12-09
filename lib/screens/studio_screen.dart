@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/theme.dart';
 import '../core/util.dart';
 import '../models/cms.dart';
 import '../providers/cms_providers.dart';
@@ -13,6 +14,7 @@ import '../services/sip_service.dart';
 import '../widgets/common.dart';
 
 /// Screen 5: one-tap SIP studio caller and the listener request form.
+/// Requests are saved in the CMS and emailed to the studio by a CMS flow.
 class StudioScreen extends ConsumerWidget {
   const StudioScreen({super.key});
 
@@ -22,9 +24,9 @@ class StudioScreen extends ConsumerWidget {
       appBar: screenAppBar(context, screenTitle(ref, 5, 'Call the Studio')),
       body: ListView(padding: const EdgeInsets.only(bottom: 32), children: const [
         PageHeader(pageNumber: 5),
-        _CallSection(),
-        SectionTitle('Requests & shoutouts'),
-        _RequestForm(),
+        ContentWidth(maxWidth: 620, child: _CallSection()),
+        ContentWidth(maxWidth: 620, child: SectionTitle('Requests & shoutouts')),
+        ContentWidth(maxWidth: 620, child: _RequestForm()),
       ]),
     );
   }
@@ -38,54 +40,72 @@ class _CallSection extends ConsumerWidget {
     final cfg = ref.watch(configProvider).value;
     final call = ref.watch(sipCallProvider);
     final n = ref.read(sipCallProvider.notifier);
-    final scheme = Theme.of(context).colorScheme;
-
     final lineOpen = (cfg?.isStudioLineOpen ?? false) && (cfg?.sipConfigured ?? false);
 
-    return Card(
+    return Container(
       margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.navy, Color(0xFF1A2A8A)],
+        ),
+        boxShadow: [BoxShadow(color: AppColors.navy.withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 6))],
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
         child: AnimatedSize(
           duration: const Duration(milliseconds: 250),
           child: call.isActive
               ? _CallHud(call: call, notifier: n)
               : Column(children: [
-                  Icon(Icons.mic_rounded, size: 44, color: lineOpen ? scheme.secondary : Colors.white24),
-                  const SizedBox(height: 10),
-                  Text(lineOpen ? 'The studio line is open' : 'The studio line is closed',
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                  Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Container(
+                      width: 10,
+                      height: 10,
+                      decoration: BoxDecoration(color: lineOpen ? const Color(0xFF34C759) : Colors.white38, shape: BoxShape.circle),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(lineOpen ? 'STUDIO LINE OPEN' : 'STUDIO LINE CLOSED',
+                        style: const TextStyle(letterSpacing: 1.6, fontWeight: FontWeight.w900, color: Colors.white, fontSize: 13)),
+                  ]),
+                  const SizedBox(height: 18),
+                  // Big round phone button
+                  Material(
+                    color: lineOpen ? AppColors.orange : Colors.white24,
+                    shape: const CircleBorder(),
+                    elevation: lineOpen ? 6 : 0,
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: lineOpen ? n.callStudio : null,
+                      child: SizedBox(
+                        width: 96,
+                        height: 96,
+                        child: Icon(Icons.phone_in_talk_rounded, size: 46, color: lineOpen ? AppColors.navy : Colors.white54),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text('Call Studio Live',
+                      style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: lineOpen ? Colors.white : Colors.white60)),
                   const SizedBox(height: 6),
                   Text(
                     lineOpen
-                        ? 'Talk to the presenter live. The radio pauses while you are on the call.'
+                        ? 'Talk to the presenter on air. The radio pauses while you are on the call.'
                         : 'Listen out for when we open the phones, or send a request below.',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: Colors.white60),
+                    style: const TextStyle(color: Colors.white70, height: 1.4),
                   ),
                   if (call.message != null && (call.status == CallStatus.failed || call.status == CallStatus.ended)) ...[
                     const SizedBox(height: 12),
                     Text(call.message!,
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: call.status == CallStatus.failed ? Colors.orangeAccent : Colors.white70)),
+                        style: TextStyle(color: call.status == CallStatus.failed ? AppColors.orangeSoft : Colors.white, fontWeight: FontWeight.w600)),
                   ],
-                  const SizedBox(height: 18),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: scheme.secondary,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-                      ),
-                      onPressed: lineOpen ? n.callStudio : null,
-                      icon: const Icon(Icons.call_rounded),
-                      label: const Text('Call Studio Live'),
-                    ),
-                  ),
-                  if (kIsWeb) ...[
+                  if (kIsWeb && lineOpen) ...[
                     const SizedBox(height: 8),
-                    const Text('Your browser will ask for microphone access.', style: TextStyle(fontSize: 11, color: Colors.white38)),
+                    const Text('Your browser will ask for microphone access.', style: TextStyle(fontSize: 11, color: Colors.white54)),
                   ],
                 ]),
         ),
@@ -127,12 +147,12 @@ class _CallHudState extends State<_CallHud> {
 
     Widget roundBtn(IconData icon, String label, bool active, VoidCallback? onTap) => Column(children: [
           Material(
-            color: active ? Colors.white : const Color(0xFF26262E),
+            color: active ? Colors.white : Colors.white.withValues(alpha: 0.14),
             shape: const CircleBorder(),
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: onTap,
-              child: SizedBox(width: 64, height: 64, child: Icon(icon, color: active ? Colors.black : Colors.white)),
+              child: SizedBox(width: 62, height: 62, child: Icon(icon, color: active ? AppColors.navy : Colors.white)),
             ),
           ),
           const SizedBox(height: 6),
@@ -141,25 +161,26 @@ class _CallHudState extends State<_CallHud> {
 
     return Column(children: [
       Text(connected ? 'ON AIR LINE' : 'CONNECTING',
-          style: TextStyle(letterSpacing: 2, fontWeight: FontWeight.w900, color: connected ? Colors.redAccent : Colors.white54)),
-      const SizedBox(height: 8),
-      Text(connected ? formatDuration(elapsed) : '…', style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w300, fontFeatures: [FontFeature.tabularFigures()])),
+          style: TextStyle(letterSpacing: 2, fontWeight: FontWeight.w900, color: connected ? AppColors.orangeSoft : Colors.white60)),
+      const SizedBox(height: 6),
+      Text(connected ? formatDuration(elapsed) : '…',
+          style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w300, color: Colors.white, fontFeatures: [FontFeature.tabularFigures()])),
       const SizedBox(height: 4),
-      Text(c.message ?? '', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white60)),
-      const SizedBox(height: 22),
+      Text(c.message ?? '', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
+      const SizedBox(height: 20),
       Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
         roundBtn(c.muted ? Icons.mic_off_rounded : Icons.mic_rounded, c.muted ? 'Unmute' : 'Mute', c.muted, connected ? n.toggleMute : null),
-        if (!kIsWeb)
-          roundBtn(Icons.volume_up_rounded, 'Speaker', c.speaker, connected ? n.toggleSpeaker : null),
+        if (!kIsWeb) roundBtn(Icons.volume_up_rounded, 'Speaker', c.speaker, connected ? n.toggleSpeaker : null),
       ]),
-      const SizedBox(height: 22),
+      const SizedBox(height: 20),
       Material(
-        color: Colors.red,
+        color: AppColors.live,
         shape: const CircleBorder(),
+        elevation: 4,
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: n.hangUp,
-          child: const SizedBox(width: 76, height: 76, child: Icon(Icons.call_end_rounded, size: 34, color: Colors.white)),
+          child: const SizedBox(width: 74, height: 74, child: Icon(Icons.call_end_rounded, size: 34, color: Colors.white)),
         ),
       ),
       const SizedBox(height: 6),
@@ -213,6 +234,12 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
     }
   }
 
+  static const _icons = {
+    'Song Request': Icons.queue_music_rounded,
+    'Shoutout': Icons.campaign_rounded,
+    'Competition Entry': Icons.emoji_events_rounded,
+  };
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -220,20 +247,26 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
       child: Form(
         key: _form,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          SegmentedButton<String>(
-            segments: [
-              for (final t in listenerRequestTypes) ButtonSegment(value: t, label: Text(t.replaceAll(' Entry', ''), maxLines: 1)),
-            ],
-            selected: {_type},
-            showSelectedIcon: false,
-            onSelectionChanged: (s) => setState(() => _type = s.first),
-          ),
-          const SizedBox(height: 12),
+          Row(children: [
+            for (final t in listenerRequestTypes)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: _TypeCard(
+                    icon: _icons[t] ?? Icons.message_rounded,
+                    label: t.replaceAll(' Entry', ''),
+                    selected: _type == t,
+                    onTap: () => setState(() => _type = t),
+                  ),
+                ),
+              ),
+          ]),
+          const SizedBox(height: 14),
           TextFormField(
             controller: _name,
             maxLength: 80,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(labelText: 'Your name', counterText: ''),
+            decoration: const InputDecoration(labelText: 'Your name', prefixIcon: Icon(Icons.person_rounded), counterText: ''),
             validator: (v) => (v == null || v.trim().isEmpty) ? 'Please tell us your name' : null,
           ),
           const SizedBox(height: 12),
@@ -241,7 +274,7 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
             controller: _location,
             maxLength: 120,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(labelText: 'Where are you listening from? (optional)', counterText: ''),
+            decoration: const InputDecoration(labelText: 'Where are you listening from? (optional)', prefixIcon: Icon(Icons.place_rounded), counterText: ''),
           ),
           const SizedBox(height: 12),
           TextFormField(
@@ -262,14 +295,49 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
           const SizedBox(height: 12),
           FilledButton.icon(
             onPressed: _sending ? null : _submit,
-            style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
+            style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 15)),
             icon: _sending
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
                 : const Icon(Icons.send_rounded),
             label: const Text('Send to the studio'),
           ),
+          const SizedBox(height: 8),
+          const Text('Your message goes straight to the studio team.',
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
         ]),
       ),
     );
   }
+}
+
+class _TypeCard extends StatelessWidget {
+  const _TypeCard({required this.icon, required this.label, required this.selected, required this.onTap});
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: selected ? AppColors.orangeTint : AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: selected ? AppColors.orange : AppColors.border, width: selected ? 2 : 1),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+            child: Column(children: [
+              Icon(icon, color: selected ? AppColors.orangeText : AppColors.navy),
+              const SizedBox(height: 4),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(label, style: TextStyle(fontSize: 12.5, fontWeight: selected ? FontWeight.w900 : FontWeight.w600, color: AppColors.navy)),
+              ),
+            ]),
+          ),
+        ),
+      );
 }

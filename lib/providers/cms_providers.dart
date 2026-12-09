@@ -66,6 +66,8 @@ AppPage? pageByNumber(List<AppPage>? pages, int number) {
   return null;
 }
 
+final presentersProvider = FutureProvider<List<Presenter>>((ref) => ref.watch(directusApiProvider).getPresenters());
+
 final eventsProvider = FutureProvider<List<EventPromo>>((ref) => ref.watch(directusApiProvider).getEvents());
 
 // ---------------------------------------------------------------------------
@@ -93,9 +95,11 @@ class PagedState<T> {
 }
 
 abstract class PagedNotifier<T> extends Notifier<PagedState<T>> {
-  static const pageSize = 20;
+  /// Items requested on the first load, and on each later scroll.
+  int get firstPageSize => 20;
+  int get pageSize => 20;
 
-  Future<PagedResult<T>> fetchPage(int page);
+  Future<PagedResult<T>> fetchItems({required int offset, required int limit});
 
   @override
   PagedState<T> build() {
@@ -113,10 +117,9 @@ abstract class PagedNotifier<T> extends Notifier<PagedState<T>> {
     final gen = _generation;
     state = s.copyWith(loading: true, clearError: true);
     try {
-      final next = s.page + 1;
-      final res = await fetchPage(next);
+      final res = await fetchItems(offset: s.items.length, limit: s.page == 0 ? firstPageSize : pageSize);
       if (!ref.mounted || gen != _generation) return;
-      state = state.copyWith(items: [...state.items, ...res.items], page: next, total: res.total, loading: false);
+      state = state.copyWith(items: [...state.items, ...res.items], page: s.page + 1, total: res.total, loading: false);
     } catch (e) {
       if (!ref.mounted || gen != _generation) return;
       state = state.copyWith(loading: false, error: e);
@@ -144,25 +147,31 @@ class NewsFeedNotifier extends PagedNotifier<Article> {
     refresh();
   }
 
+  // Four stories on first load, then more as the reader scrolls.
   @override
-  Future<PagedResult<Article>> fetchPage(int page) =>
-      ref.read(directusApiProvider).getArticles(category: _category, page: page, limit: PagedNotifier.pageSize);
+  int get firstPageSize => 4;
+  @override
+  int get pageSize => 8;
+
+  @override
+  Future<PagedResult<Article>> fetchItems({required int offset, required int limit}) =>
+      ref.read(directusApiProvider).getArticles(category: _category, offset: offset, limit: limit);
 }
 
 final newsFeedProvider = NotifierProvider<NewsFeedNotifier, PagedState<Article>>(NewsFeedNotifier.new);
 
 class CatchupVideosNotifier extends PagedNotifier<CatchupVideo> {
   @override
-  Future<PagedResult<CatchupVideo>> fetchPage(int page) =>
-      ref.read(directusApiProvider).getCatchupVideos(page: page, limit: PagedNotifier.pageSize);
+  Future<PagedResult<CatchupVideo>> fetchItems({required int offset, required int limit}) =>
+      ref.read(directusApiProvider).getCatchupVideos(offset: offset, limit: limit);
 }
 
 final catchupVideosProvider = NotifierProvider<CatchupVideosNotifier, PagedState<CatchupVideo>>(CatchupVideosNotifier.new);
 
 class PodcastsNotifier extends PagedNotifier<Podcast> {
   @override
-  Future<PagedResult<Podcast>> fetchPage(int page) =>
-      ref.read(directusApiProvider).getPodcasts(page: page, limit: PagedNotifier.pageSize);
+  Future<PagedResult<Podcast>> fetchItems({required int offset, required int limit}) =>
+      ref.read(directusApiProvider).getPodcasts(offset: offset, limit: limit);
 }
 
 final podcastsProvider = NotifierProvider<PodcastsNotifier, PagedState<Podcast>>(PodcastsNotifier.new);

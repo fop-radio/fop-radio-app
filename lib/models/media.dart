@@ -39,6 +39,9 @@ class TrackInfo {
 
 /// A show from LibreTime live-info-v2 or week-info.
 class ShowInfo {
+  /// Set by LibretimeService so show images load through the PWA proxy.
+  static String? Function(String? url) imageRewriter = (u) => u;
+
   final String name;
   final String? description;
   final String? imageUrl;
@@ -55,7 +58,7 @@ class ShowInfo {
     return ShowInfo(
       name: name,
       description: decodeEntities(j['description']?.toString()),
-      imageUrl: (img != null && img.startsWith('http')) ? img : null,
+      imageUrl: (img != null && img.startsWith('http')) ? imageRewriter(img) : null,
       starts: parseDate(j['starts'] ?? j['start_timestamp']),
       ends: parseDate(j['ends'] ?? j['end_timestamp']),
       url: j['url']?.toString(),
@@ -96,10 +99,11 @@ class NowPlaying {
   final String artist;
   final String? showName;
   final String? artUrl;
-  const NowPlaying({required this.title, required this.artist, this.showName, this.artUrl});
 
-  NowPlaying copyWith({String? artUrl}) =>
-      NowPlaying(title: title, artist: artist, showName: showName, artUrl: artUrl ?? this.artUrl);
+  /// True when [artUrl] is a show or station logo (any shape), which must be
+  /// shown whole ("contain"); square album art fills the circle ("cover").
+  final bool artIsLogo;
+  const NowPlaying({required this.title, required this.artist, this.showName, this.artUrl, this.artIsLogo = false});
 }
 
 enum VideoKind { youtube, custom }

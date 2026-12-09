@@ -108,6 +108,15 @@ jobs:
 
       - run: flutter pub get
 
+      - name: App icon from the CMS station logo
+        run: |
+          python3 -m venv /tmp/iconenv && /tmp/iconenv/bin/pip install -q pillow
+          if /tmp/iconenv/bin/python scripts/make_icons.py "$CMS_BASE_URL"; then
+            dart run flutter_launcher_icons
+          else
+            echo "No logo in the CMS yet; keeping the default icon."
+          fi
+
       - name: Build APK
         run: >
           flutter build apk --release --split-per-abi
@@ -151,6 +160,15 @@ jobs:
         run: flutter create --no-pub --platforms=web --project-name radio_app .
 
       - run: flutter pub get
+
+      - name: App icon from the CMS station logo
+        run: |
+          python3 -m venv /tmp/iconenv && /tmp/iconenv/bin/pip install -q pillow
+          if /tmp/iconenv/bin/python scripts/make_icons.py "$CMS_BASE_URL"; then
+            dart run flutter_launcher_icons
+          else
+            echo "No logo in the CMS yet; keeping the default icon."
+          fi
 
       - name: Build PWA
         env:
@@ -218,6 +236,15 @@ jobs:
         run: |
           flutter build ios --config-only --no-codesign || true
           bash scripts/configure_ios.sh
+
+      - name: App icon from the CMS station logo
+        run: |
+          python3 -m venv /tmp/iconenv && /tmp/iconenv/bin/pip install -q pillow
+          if /tmp/iconenv/bin/python scripts/make_icons.py "$CMS_BASE_URL"; then
+            dart run flutter_launcher_icons
+          else
+            echo "No logo in the CMS yet; keeping the default icon."
+          fi
 
       - name: Build (unsigned)
         run: >
