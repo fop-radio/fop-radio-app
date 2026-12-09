@@ -34,3 +34,4 @@ android/key.properties
 
 # Generated in CI from the CMS logo
 assets/icon/
+flutter_launcher_icons-ci.yaml

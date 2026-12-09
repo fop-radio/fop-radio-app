@@ -109,10 +109,13 @@ jobs:
       - run: flutter pub get
 
       - name: App icon from the CMS station logo
+        # Never fails the build: without a logo (or on any icon error) the
+        # default Flutter icon is kept.
         run: |
           python3 -m venv /tmp/iconenv && /tmp/iconenv/bin/pip install -q pillow
           if /tmp/iconenv/bin/python scripts/make_icons.py "$CMS_BASE_URL"; then
-            dart run flutter_launcher_icons
+            python3 scripts/icon_config.py android > flutter_launcher_icons-ci.yaml
+            dart run flutter_launcher_icons -f flutter_launcher_icons-ci.yaml || echo "::warning::Icon generation failed; default icon kept."
           else
             echo "No logo in the CMS yet; keeping the default icon."
           fi
@@ -162,10 +165,13 @@ jobs:
       - run: flutter pub get
 
       - name: App icon from the CMS station logo
+        # Never fails the build: without a logo (or on any icon error) the
+        # default Flutter icon is kept.
         run: |
           python3 -m venv /tmp/iconenv && /tmp/iconenv/bin/pip install -q pillow
           if /tmp/iconenv/bin/python scripts/make_icons.py "$CMS_BASE_URL"; then
-            dart run flutter_launcher_icons
+            python3 scripts/icon_config.py web > flutter_launcher_icons-ci.yaml
+            dart run flutter_launcher_icons -f flutter_launcher_icons-ci.yaml || echo "::warning::Icon generation failed; default icon kept."
           else
             echo "No logo in the CMS yet; keeping the default icon."
           fi
@@ -238,10 +244,13 @@ jobs:
           bash scripts/configure_ios.sh
 
       - name: App icon from the CMS station logo
+        # Never fails the build: without a logo (or on any icon error) the
+        # default Flutter icon is kept.
         run: |
           python3 -m venv /tmp/iconenv && /tmp/iconenv/bin/pip install -q pillow
           if /tmp/iconenv/bin/python scripts/make_icons.py "$CMS_BASE_URL"; then
-            dart run flutter_launcher_icons
+            python3 scripts/icon_config.py ios > flutter_launcher_icons-ci.yaml
+            dart run flutter_launcher_icons -f flutter_launcher_icons-ci.yaml || echo "::warning::Icon generation failed; default icon kept."
           else
             echo "No logo in the CMS yet; keeping the default icon."
           fi
