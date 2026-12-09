@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 /// Opens sponsor ads, ticket links and extra menu pages in an in-app browser
 /// sheet with a close button. Background radio keeps playing. On the PWA it
@@ -33,6 +33,7 @@ class InAppBrowser {
       isScrollControlled: true,
       useSafeArea: true,
       useRootNavigator: true,
+      enableDrag: false, // let the page scroll instead of dragging the sheet
       backgroundColor: const Color(0xFF121216),
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
       builder: (_) => FractionallySizedBox(heightFactor: 0.94, child: _BrowserSheet(uri: uri, title: title)),
@@ -50,9 +51,31 @@ class _BrowserSheet extends StatefulWidget {
 }
 
 class _BrowserSheetState extends State<_BrowserSheet> {
-  InAppWebViewController? _controller;
+  late final WebViewController _controller;
   double _progress = 0;
   late String _title = widget.title ?? widget.uri.host;
+
+  @override
+  void initState() {
+    super.initState();
+    // Platform defaults require a user tap before page media plays, so a
+    // sponsor's video can't take the audio focus from the radio by itself.
+    _controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onProgress: (p) {
+            if (mounted) setState(() => _progress = p / 100);
+          },
+          onPageFinished: (_) async {
+            if (widget.title != null) return;
+            final t = await _controller.getTitle();
+            if (mounted && t != null && t.isNotEmpty) setState(() => _title = t);
+          },
+        ),
+      )
+      ..loadRequest(widget.uri);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,10 +95,10 @@ class _BrowserSheetState extends State<_BrowserSheet> {
               tooltip: 'Back',
               icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
               onPressed: () async {
-                if (await _controller?.canGoBack() ?? false) _controller?.goBack();
+                if (await _controller.canGoBack()) await _controller.goBack();
               },
             ),
-            IconButton(tooltip: 'Reload', icon: const Icon(Icons.refresh_rounded), onPressed: () => _controller?.reload()),
+            IconButton(tooltip: 'Reload', icon: const Icon(Icons.refresh_rounded), onPressed: () => _controller.reload()),
             IconButton(
               tooltip: 'Open in browser',
               icon: const Icon(Icons.open_in_new_rounded),
@@ -84,22 +107,7 @@ class _BrowserSheetState extends State<_BrowserSheet> {
           ]),
         ),
         if (_progress < 1) LinearProgressIndicator(value: _progress, minHeight: 2),
-        Expanded(
-          child: InAppWebView(
-            initialUrlRequest: URLRequest(url: WebUri(widget.uri.toString())),
-            initialSettings: InAppWebViewSettings(
-              // Don't let page media grab audio focus from the radio.
-              mediaPlaybackRequiresUserGesture: true,
-              allowsInlineMediaPlayback: true,
-              javaScriptEnabled: true,
-            ),
-            onWebViewCreated: (c) => _controller = c,
-            onProgressChanged: (_, p) => setState(() => _progress = p / 100),
-            onTitleChanged: (_, t) {
-              if (t != null && t.isNotEmpty && widget.title == null) setState(() => _title = t);
-            },
-          ),
-        ),
+        Expanded(child: WebViewWidget(controller: _controller)),
       ],
     );
   }

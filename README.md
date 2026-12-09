@@ -11,7 +11,7 @@ The listener app for the Directus CMS in Part 1. Everything on screen comes from
 | Radio TV (HLS), catch-up (MP4/HLS) | `video_player` + `chewie`; on the PWA, hls.js in a native `<video>` |
 | YouTube channel | YouTube Data API v3 + `youtube_player_iframe` |
 | Studio caller | `sip_ua` + `flutter_webrtc` (SIP over WSS to MikoPBX) |
-| In-app browser | `flutter_inappwebview` (mobile), new tab (PWA) |
+| In-app browser | `webview_flutter` (mobile), new tab (PWA) |
 | Ticker / article HTML | `marquee`, `flutter_widget_from_html_core` |
 
 ## Layout

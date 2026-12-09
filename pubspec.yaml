@@ -37,13 +37,22 @@ dependencies:
   sip_ua: ^1.1.0
   flutter_webrtc: ">=1.0.0 <2.0.0"
 
-  # In-app browser & links
-  flutter_inappwebview: ^6.1.5
+  # In-app browser & links (official Flutter webview; also used by youtube_player_iframe)
+  webview_flutter: ^4.14.1
   url_launcher: ^6.3.0
 
   # UI
   marquee: ^2.3.0
   flutter_widget_from_html_core: ^0.17.0
+
+# sip_ua 1.1.0 (latest release) doesn't compile for web with current
+# package:web. The fix is on sip_ua's main branch but not yet released, so pin
+# that exact commit. Remove this override once sip_ua > 1.1.0 is on pub.dev.
+dependency_overrides:
+  sip_ua:
+    git:
+      url: https://github.com/flutter-webrtc/dart-sip-ua.git
+      ref: 7128d9020f475cd0224315a6c9d21ee8d12c8e77
 
 dev_dependencies:
   flutter_test:
