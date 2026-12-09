@@ -80,15 +80,18 @@ jobs:
       - name: Generate Android platform files (keeps committed AndroidManifest.xml)
         run: flutter create --no-pub --platforms=android --org "$APP_ORG" --project-name radio_app .
 
-      - name: Set app label and minimum SDK (flutter_webrtc / inappwebview need API 24+)
+      - name: Set app label, minimum SDK (24) and compile SDK (37)
         run: |
           sed -i "s/android:label=\"Radio\"/android:label=\"${APP_NAME//\//\\/}\"/" android/app/src/main/AndroidManifest.xml
           sed -i -E 's/minSdk = flutter\.minSdkVersion/minSdk = maxOf(24, flutter.minSdkVersion)/' android/app/build.gradle.kts
+          # permission_handler 13+ must be compiled against Android API 37.
+          # (Compile SDK only: supported phones and targetSdk are unchanged.)
+          sed -i -E 's/compileSdk = flutter\.compileSdkVersion/compileSdk = maxOf(37, flutter.compileSdkVersion)/' android/app/build.gradle.kts
           # Android Lint's optional release "vital" pass crashes on webview_flutter's
           # generated Kotlin (a bug in lint itself), so skip it for release builds.
           grep -q "checkReleaseBuilds" android/app/build.gradle.kts || \
             sed -i '0,/^android {/s//android {\n    lint {\n        checkReleaseBuilds = false\n        abortOnError = false\n    }\n/' android/app/build.gradle.kts
-          grep -n "minSdk\|checkReleaseBuilds" android/app/build.gradle.kts
+          grep -n "compileSdk\|minSdk\|checkReleaseBuilds" android/app/build.gradle.kts
 
       - name: Configure release signing
         if: env.KEYSTORE_B64 != ''
