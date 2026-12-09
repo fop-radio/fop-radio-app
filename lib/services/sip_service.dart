@@ -286,6 +286,9 @@ class SipCallNotifier extends Notifier<CallUiState> implements SipUaHelperListen
 
   @override
   void onNewReinvite(ReInvite event) {}
+
+  @override
+  void onNewInfo(SipInfo info) {}
 }
 
 final sipCallProvider = NotifierProvider<SipCallNotifier, CallUiState>(SipCallNotifier.new);
