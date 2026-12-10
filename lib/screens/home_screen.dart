@@ -37,17 +37,11 @@ class HomeScreen extends ConsumerWidget {
               padding: EdgeInsets.zero,
               children: [
                 const HeroPlayer(),
+                // Its own slim row, separate from the hero and the articles.
+                const _TopStoriesBar(),
                 ContentWidth(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    SectionTitle(
-                      'Top stories',
-                      trailing: TextButton.icon(
-                        onPressed: () => context.go('/news'),
-                        iconAlignment: IconAlignment.end,
-                        icon: const Icon(Icons.chevron_right_rounded, size: 20),
-                        label: const Text('All news'),
-                      ),
-                    ),
+                    const SizedBox(height: 12),
                     const _FeaturedGrid(),
                     const PresentersCarousel(),
                     const SizedBox(height: 14),
@@ -60,6 +54,45 @@ class HomeScreen extends ConsumerWidget {
           ),
         ),
       ]),
+    );
+  }
+}
+
+/// Slim white bar holding "TOP STORIES" and "All news", on its own row
+/// between the hero player and the article cards.
+class _TopStoriesBar extends StatelessWidget {
+  const _TopStoriesBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        border: Border(bottom: BorderSide(color: AppColors.border)),
+      ),
+      child: ContentWidth(
+        child: SizedBox(
+          height: 48,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 16, right: 4),
+            child: Row(children: [
+              Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('TOP STORIES',
+                    style: TextStyle(fontSize: 14, letterSpacing: 1.1, fontWeight: FontWeight.w900, color: AppColors.navy)),
+                const SizedBox(height: 4),
+                Container(width: 36, height: 3, decoration: BoxDecoration(color: AppColors.orange, borderRadius: BorderRadius.circular(2))),
+              ]),
+              const Spacer(),
+              TextButton.icon(
+                onPressed: () => context.go('/news'),
+                iconAlignment: IconAlignment.end,
+                icon: const Icon(Icons.chevron_right_rounded, size: 20),
+                label: const Text('All news'),
+              ),
+            ]),
+          ),
+        ),
+      ),
     );
   }
 }

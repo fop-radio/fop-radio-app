@@ -45,7 +45,10 @@ class HeroPlayer extends ConsumerWidget {
       await controller.toggleLive();
     }
 
-    return Stack(children: [
+    // ClipRect keeps the blur inside the hero, so its colours can't bleed
+    // into the row below.
+    return ClipRect(
+      child: Stack(children: [
       // Blurred, dimmed backdrop
       Positioned.fill(
         child: ImageFiltered(
@@ -157,7 +160,8 @@ class HeroPlayer extends ConsumerWidget {
         ]),
         ),
       ),
-    ]);
+    ]),
+    );
   }
 }
 
