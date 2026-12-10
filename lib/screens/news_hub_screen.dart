@@ -185,34 +185,46 @@ class ArticleTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final w = MediaQuery.sizeOf(context).width;
-    final thumbW = w < 360 ? 96.0 : 116.0;
+    final scaler = MediaQuery.textScalerOf(context);
+    // Same thumbnail and same text-box height for every story, whatever the
+    // headline length: badge line + 2 title lines + 1 subtitle line.
+    final thumbW = w < 360 ? 100.0 : (w < 600 ? 116.0 : 140.0);
+    final thumbH = thumbW * 0.72;
+    final titleLine = scaler.scale(14.5) * 1.25;
+    final textH = scaler.scale(11) * 1.6 + 6 + titleLine * 2 + 4 + scaler.scale(12) * 1.35 + 8; // +8 safety margin
+    final rowH = textH > thumbH ? textH : thumbH;
+
     return InkWell(
       onTap: () => context.push('/news/${article.id}'),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: SizedBox(width: thumbW, height: thumbW * 0.66, child: CmsImage(article.featuredImage, width: 300, icon: Icons.newspaper_rounded)),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                if (article.category != null) ...[CategoryBadge(article.category!), const SizedBox(width: 8)],
-                Flexible(child: Text(timeAgo(article.publishedAt), style: const TextStyle(fontSize: 11, color: AppColors.textMuted))),
-              ]),
-              const SizedBox(height: 6),
-              Text(article.title, maxLines: 3, overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w800, height: 1.25, color: AppColors.textPrimary)),
-              if (article.subtitle != null) ...[
+        child: SizedBox(
+          height: rowH,
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: SizedBox(width: thumbW, height: thumbH, child: CmsImage(article.featuredImage, width: 320, icon: Icons.newspaper_rounded)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  if (article.category != null) ...[CategoryBadge(article.category!), const SizedBox(width: 8)],
+                  Flexible(
+                    child: Text(timeAgo(article.publishedAt), maxLines: 1, overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
+                  ),
+                ]),
+                const SizedBox(height: 6),
+                Text(article.title, maxLines: 2, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, height: 1.25, color: AppColors.textPrimary)),
                 const SizedBox(height: 4),
-                Text(article.subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis,
+                Text(article.subtitle ?? '', maxLines: 1, overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
-              ],
-            ]),
-          ),
-        ]),
+              ]),
+            ),
+          ]),
+        ),
       ),
     );
   }

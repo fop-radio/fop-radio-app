@@ -56,17 +56,21 @@ class HeroPlayer extends ConsumerWidget {
       const Positioned.fill(
         child: DecoratedBox(
           decoration: BoxDecoration(
+            // Neutral dark overlay (as in the first build) so the backdrop
+            // takes on the colours of the album art / show logo.
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xB3000E5B), Color(0xD9000A40)],
+              colors: [Color(0x59000000), Color(0x8C000000), Color(0xB3000000)],
             ),
           ),
         ),
       ),
-      Padding(
+      SizedBox(
+        width: double.infinity,
+        child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 18, 16, 16),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
           // Circular art + frequency label + centred toggle
           SizedBox(
             width: artSize + 24,
@@ -81,13 +85,9 @@ class HeroPlayer extends ConsumerWidget {
                   boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.45), blurRadius: 24, spreadRadius: 1)],
                   border: Border.all(color: AppColors.orange, width: 3),
                 ),
-                child: ClipOval(
-                  // Album art fills the circle; show/station logos are shown
-                  // whole, so every shape keeps the same size.
-                  child: np.artIsLogo
-                      ? Padding(padding: EdgeInsets.all(artSize * 0.14), child: NetImage(np.artUrl, fit: BoxFit.contain, background: Colors.white))
-                      : NetImage(np.artUrl, fit: BoxFit.cover),
-                ),
+                // Album art and show logos fill the circle, so it is always a
+                // clean round image of the same size.
+                child: ClipOval(child: NetImage(np.artUrl, fit: BoxFit.cover, background: Colors.white)),
               ),
               Material(
                 color: AppColors.navy.withValues(alpha: 0.55),
@@ -125,7 +125,7 @@ class HeroPlayer extends ConsumerWidget {
             ]),
           ),
           const SizedBox(height: 10),
-          // Metadata
+          // Metadata (centred)
           Text(np.title, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white)),
           const SizedBox(height: 2),
@@ -155,6 +155,7 @@ class HeroPlayer extends ConsumerWidget {
               _Pill(icon: Icons.phone_in_talk_rounded, label: 'Call Studio', onTap: () => context.go('/studio')),
           ]),
         ]),
+        ),
       ),
     ]);
   }

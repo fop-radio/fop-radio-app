@@ -85,7 +85,7 @@ class _FeaturedGrid extends ConsumerWidget {
             child: Wrap(
               spacing: gap,
               runSpacing: gap,
-              children: [for (final a in articles.take(cols >= 4 ? 4 : (cols == 3 ? 3 : 4))) SizedBox(width: cardW, child: _TeaserCard(article: a))],
+              children: [for (final a in articles.take(cols == 3 ? 3 : 4)) SizedBox(width: cardW, child: _TeaserCard(article: a))],
             ),
           );
         });
@@ -112,13 +112,19 @@ class _TeaserCard extends StatelessWidget {
               if (article.category != null) Positioned(left: 6, top: 6, child: CategoryBadge(article.category!)),
             ]),
           ),
+          // Fixed-height title area (3 lines), so every card is the same size
+          // however long or short the headline is. Respects the phone's text size.
           Padding(
             padding: const EdgeInsets.fromLTRB(9, 7, 9, 9),
-            child: Text(
-              article.title,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, height: 1.25, color: AppColors.textPrimary),
+            child: SizedBox(
+              height: MediaQuery.textScalerOf(context).scale(13.5) * 1.25 * 3,
+              width: double.infinity,
+              child: Text(
+                article.title,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, height: 1.25, color: AppColors.textPrimary),
+              ),
             ),
           ),
         ]),
