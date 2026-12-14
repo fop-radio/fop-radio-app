@@ -9,6 +9,7 @@ import '../core/env.dart';
 import '../models/cms.dart';
 import '../providers/audio_providers.dart';
 import '../providers/cms_providers.dart';
+import '../providers/tv_provider.dart';
 
 enum CallStatus { idle, connecting, registering, ringing, inCall, ending, ended, failed }
 
@@ -83,13 +84,30 @@ class SipCallNotifier extends Notifier<CallUiState> implements SipUaHelperListen
     state = const CallUiState(status: CallStatus.connecting, message: 'Getting your microphone ready…');
 
     // Microphone first: this triggers the OS / browser permission prompt.
+    //
+    // Echo cancellation:
+    //  - Android/iOS: `audio: true` makes flutter_webrtc apply its defaults,
+    //    which switch ON acoustic echo cancellation (googEchoCancellation,
+    //    googEchoCancellation2, googDAEchoCancellation) and noise suppression.
+    //    A custom map would REPLACE those defaults, so we keep `true` here.
+    //  - Web/PWA: standard MediaTrackConstraints, set explicitly.
+    final Map<String, dynamic> audioConstraints = kIsWeb
+        ? {
+            'audio': {'echoCancellation': true, 'noiseSuppression': true, 'autoGainControl': true},
+            'video': false,
+          }
+        : {'audio': true, 'video': false};
     try {
-      _localStream = await navigator.mediaDevices.getUserMedia({'audio': true, 'video': false});
+      _localStream = await navigator.mediaDevices.getUserMedia(audioConstraints);
     } catch (_) {
       state = const CallUiState(status: CallStatus.failed, message: 'Microphone permission is needed to call the studio.');
       return;
     }
 
+    // Mix-minus on the listener's side: nothing from the station may play
+    // during the call. The live stream (and Radio TV) carry the caller's own
+    // voice a few seconds late, which the microphone would pick up as echo.
+    if (ref.read(tvProvider).open) await ref.read(tvProvider.notifier).close();
     _resumeAudio = await ref.read(audioControllerProvider).interrupt();
 
     final username = cfg.listenerSipUsername!;

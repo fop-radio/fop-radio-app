@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../core/theme.dart';
 import '../core/util.dart';
@@ -12,6 +13,21 @@ import '../widgets/advert_carousel.dart';
 import '../widgets/background_playback.dart';
 import '../widgets/common.dart';
 import '../widgets/in_app_browser.dart';
+
+/// Google Font with a safe fallback if it can't be loaded.
+TextStyle _font(String family, TextStyle base) {
+  try {
+    return GoogleFonts.getFont(family, textStyle: base);
+  } catch (_) {
+    return base;
+  }
+}
+
+/// "89.7" -> "89.7 MHz"; labels that already have a unit are left alone.
+String _withMhz(String label) {
+  final t = label.trim();
+  return RegExp(r'[A-Za-z]').hasMatch(t) ? t : '$t MHz';
+}
 
 /// Screen 8: About, stream quality, sleep timer, background playback,
 /// sponsors (advert slot "sponsors") and the extra web links from app_pages.
@@ -34,15 +50,22 @@ class SettingsScreen extends ConsumerWidget {
         ContentWidth(
           maxWidth: 680,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            // Logo above the title
-            const SizedBox(height: 24),
-            const Center(child: StationLogo(size: 104)),
-            const SizedBox(height: 10),
-            Text(cfg?.stationName ?? '', textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.navy)),
-            if (cfg?.frequencyLabel != null)
-              Text(cfg!.frequencyLabel!, textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.orangeText, letterSpacing: 1)),
+            // Station name and frequency in luxury display fonts (no logo
+            // here: the logo is already in the page header).
+            const SizedBox(height: 26),
+            Text(
+              cfg?.stationName ?? '',
+              textAlign: TextAlign.center,
+              style: _font('Bodoni Moda', const TextStyle(fontSize: 34, fontWeight: FontWeight.w700, color: AppColors.navy, height: 1.1)),
+            ),
+            if (cfg?.frequencyLabel != null) ...[
+              const SizedBox(height: 4),
+              Text(
+                _withMhz(cfg!.frequencyLabel!),
+                textAlign: TextAlign.center,
+                style: _font('Italiana', const TextStyle(fontSize: 22, color: AppColors.orangeText, letterSpacing: 2.5)),
+              ),
+            ],
             if (about?.introText != null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),

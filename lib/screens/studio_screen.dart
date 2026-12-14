@@ -22,7 +22,10 @@ class StudioScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: screenAppBar(context, screenTitle(ref, 5, 'Call the Studio')),
-      body: ListView(padding: const EdgeInsets.only(bottom: 32), children: const [
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: 32),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        children: const [
         PageHeader(pageNumber: 5),
         ContentWidth(maxWidth: 620, child: _CallSection()),
         ContentWidth(maxWidth: 620, child: SectionTitle('Requests & shoutouts')),
@@ -265,6 +268,8 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
           TextFormField(
             controller: _name,
             maxLength: 80,
+            textInputAction: TextInputAction.next,
+            scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 160),
             textCapitalization: TextCapitalization.words,
             decoration: const InputDecoration(labelText: 'Your name', prefixIcon: Icon(Icons.person_rounded), counterText: ''),
             validator: (v) => (v == null || v.trim().isEmpty) ? 'Please tell us your name' : null,
@@ -273,6 +278,8 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
           TextFormField(
             controller: _location,
             maxLength: 120,
+            textInputAction: TextInputAction.next,
+            scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 160),
             textCapitalization: TextCapitalization.words,
             decoration: const InputDecoration(labelText: 'Where are you listening from? (optional)', prefixIcon: Icon(Icons.place_rounded), counterText: ''),
           ),
@@ -282,6 +289,10 @@ class _RequestFormState extends ConsumerState<_RequestForm> {
             maxLength: 1000,
             minLines: 3,
             maxLines: 6,
+            keyboardType: TextInputType.multiline,
+            textCapitalization: TextCapitalization.sentences,
+            // Keep the Send button visible below the message box while typing.
+            scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 200),
             decoration: InputDecoration(
               labelText: switch (_type) {
                 'Song Request' => 'Song & artist, and who it is for',

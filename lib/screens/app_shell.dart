@@ -129,6 +129,9 @@ class _AppShellState extends ConsumerState<AppShell> {
     final fullscreenTv = tv.open && (tv.fullscreen || (!kIsWeb && landscape));
     final dockTv = tv.open && !fullscreenTv;
     final isHome = widget.location == '/';
+    // While the on-screen keyboard is open, hide the bottom bar and
+    // mini-player so forms get the full screen.
+    final keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return PopScope(
       canPop: !fullscreenTv,
@@ -140,6 +143,9 @@ class _AppShellState extends ConsumerState<AppShell> {
       child: Stack(children: [
         Scaffold(
           key: shellScaffoldKey,
+          // Each screen's own Scaffold makes room for the keyboard; doing it
+          // here as well reserved the space twice (a blank area over forms).
+          resizeToAvoidBottomInset: false,
           endDrawer: AppDrawer(location: widget.location),
           body: Column(children: [
             if (dockTv) const TvDock(),
@@ -147,7 +153,7 @@ class _AppShellState extends ConsumerState<AppShell> {
               child: MediaQuery.removePadding(context: context, removeTop: dockTv, child: widget.child),
             ),
           ]),
-          bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
+          bottomNavigationBar: keyboardOpen ? null : Column(mainAxisSize: MainAxisSize.min, children: [
             if (!isHome) const MiniPlayer(),
             NavigationBar(
               selectedIndex: _navIndex(widget.location),
