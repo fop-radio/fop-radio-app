@@ -123,12 +123,16 @@ jobs:
             echo "No logo in the CMS yet; keeping the default icon."
           fi
 
-      - name: Build APK
-        run: >
-          flutter build apk --release --split-per-abi
-          --build-number=${{ github.run_number }}
-          --dart-define=CMS_BASE_URL="$CMS_BASE_URL"
-          --dart-define=APP_NAME="$APP_NAME"
+      - name: Build APK (one universal APK + per-phone-type APKs)
+        run: |
+          DEFINES="--build-number=${{ github.run_number }} --dart-define=CMS_BASE_URL=$CMS_BASE_URL"
+          flutter build apk --release $DEFINES --dart-define=APP_NAME="$APP_NAME"
+          mkdir -p out && cp build/app/outputs/flutter-apk/app-release.apk out/fop-radio-universal.apk
+          flutter build apk --release --split-per-abi $DEFINES --dart-define=APP_NAME="$APP_NAME"
+          for f in build/app/outputs/flutter-apk/app-*-release.apk; do
+            cp "$f" "out/fop-radio-$(basename "$f" | sed 's/^app-//; s/-release//')"
+          done
+          ls -l out
 
       - name: Build App Bundle
         run: >
@@ -140,7 +144,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: android-apk
-          path: build/app/outputs/flutter-apk/*-release.apk
+          path: out/*.apk
           retention-days: 30
 
       - uses: actions/upload-artifact@v4
