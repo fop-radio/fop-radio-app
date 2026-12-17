@@ -170,6 +170,18 @@ class _CallHudState extends State<_CallHud> {
           style: const TextStyle(fontSize: 40, fontWeight: FontWeight.w300, color: Colors.white, fontFeatures: [FontFeature.tabularFigures()])),
       const SizedBox(height: 4),
       Text(c.message ?? '', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white70)),
+      if (connected) ...[
+        const SizedBox(height: 6),
+        Text(
+          kIsWeb
+              ? 'For the clearest sound, use earphones.'
+              : c.speaker
+                  ? 'Loudspeaker can cause echo. Tap Speaker to go back to the earpiece.'
+                  : 'Hold the phone to your ear, like a normal call.',
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: Colors.white54, fontSize: 12),
+        ),
+      ],
       const SizedBox(height: 20),
       Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
         roundBtn(c.muted ? Icons.mic_off_rounded : Icons.mic_rounded, c.muted ? 'Unmute' : 'Mute', c.muted, connected ? n.toggleMute : null),

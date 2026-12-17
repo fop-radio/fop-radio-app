@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart';
@@ -91,6 +92,8 @@ class SipCallNotifier extends Notifier<CallUiState> implements SipUaHelperListen
     //    googEchoCancellation2, googDAEchoCancellation) and noise suppression.
     //    A custom map would REPLACE those defaults, so we keep `true` here.
     //  - Web/PWA: standard MediaTrackConstraints, set explicitly.
+    // Phone-call audio mode (earpiece, the phone's own echo canceller).
+    await _enterCallAudio();
     final Map<String, dynamic> audioConstraints = kIsWeb
         ? {
             'audio': {'echoCancellation': true, 'noiseSuppression': true, 'autoGainControl': true},
@@ -100,6 +103,7 @@ class SipCallNotifier extends Notifier<CallUiState> implements SipUaHelperListen
     try {
       _localStream = await navigator.mediaDevices.getUserMedia(audioConstraints);
     } catch (_) {
+      await _leaveCallAudio();
       state = const CallUiState(status: CallStatus.failed, message: 'Microphone permission is needed to call the studio.');
       return;
     }
@@ -222,6 +226,7 @@ class SipCallNotifier extends Notifier<CallUiState> implements SipUaHelperListen
         await Helper.setSpeakerphoneOn(false);
       } catch (_) {}
     }
+    await _leaveCallAudio();
 
     state = CallUiState(status: failed ? CallStatus.failed : CallStatus.ended, message: message);
     await ref.read(audioControllerProvider).resume(_resumeAudio);
@@ -266,6 +271,9 @@ class SipCallNotifier extends Notifier<CallUiState> implements SipUaHelperListen
         _setupTimeout?.cancel();
         if (state.status != CallStatus.inCall) {
           state = state.copyWith(status: CallStatus.inCall, connectedAt: DateTime.now(), message: 'You are live with the studio');
+          // Like a normal phone call: start on the earpiece. Caller can switch
+          // to loudspeaker with the speaker button.
+          if (!kIsWeb) Helper.setSpeakerphoneOn(false).catchError((_) {});
         }
       case CallStateEnum.STREAM:
         if (callState.originator == Originator.remote && callState.stream != null) {
@@ -285,6 +293,56 @@ class SipCallNotifier extends Notifier<CallUiState> implements SipUaHelperListen
       default:
         break;
     }
+  }
+
+  /// Puts the phone into voice-call mode for the call. In the radio's music
+  /// mode Android and iOS do not run their built-in echo cancellation and the
+  /// studio's voice plays on the loudspeaker, where the microphone picks it up
+  /// again: that is the echo the studio hears.
+  Future<void> _enterCallAudio() async {
+    if (kIsWeb) return;
+    try {
+      final session = await AudioSession.instance;
+      await session.configure(const AudioSessionConfiguration(
+        avAudioSessionCategory: AVAudioSessionCategory.playAndRecord,
+        avAudioSessionCategoryOptions: AVAudioSessionCategoryOptions.allowBluetooth,
+        avAudioSessionMode: AVAudioSessionMode.voiceChat,
+        androidAudioAttributes: AndroidAudioAttributes(
+          contentType: AndroidAudioContentType.speech,
+          usage: AndroidAudioUsage.voiceCommunication,
+        ),
+        androidAudioFocusGainType: AndroidAudioFocusGainType.gainTransientExclusive,
+        androidWillPauseWhenDucked: true,
+      ));
+      await session.setActive(true);
+    } catch (_) {}
+    try {
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        // MODE_IN_COMMUNICATION + voice-call stream: turns on the hardware
+        // echo canceller and routes the studio to the earpiece.
+        await Helper.setAndroidAudioConfiguration(AndroidAudioConfiguration.communication);
+      } else if (defaultTargetPlatform == TargetPlatform.iOS) {
+        await Helper.setAppleAudioConfiguration(AppleAudioConfiguration(
+          appleAudioCategory: AppleAudioCategory.playAndRecord,
+          appleAudioCategoryOptions: {AppleAudioCategoryOption.allowBluetooth},
+          appleAudioMode: AppleAudioMode.voiceChat,
+        ));
+      }
+    } catch (_) {}
+  }
+
+  /// Back to music mode for the radio after the call.
+  Future<void> _leaveCallAudio() async {
+    if (kIsWeb) return;
+    try {
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        await Helper.setAndroidAudioConfiguration(AndroidAudioConfiguration.media);
+      }
+    } catch (_) {}
+    try {
+      final session = await AudioSession.instance;
+      await session.configure(const AudioSessionConfiguration.music());
+    } catch (_) {}
   }
 
   Future<void> _attachRemote(MediaStream stream) async {
